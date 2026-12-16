@@ -99,6 +99,10 @@ Load **only** the references relevant to the project's stack and the task's risk
   [error-handling.md](./references/reliability-and-performance/error-handling.md) · [performance-engineering.md](./references/reliability-and-performance/performance-engineering.md) · [scalability-and-concurrency.md](./references/reliability-and-performance/scalability-and-concurrency.md) · [background-processing.md](./references/reliability-and-performance/background-processing.md) · [resilience-and-fault-tolerance.md](./references/reliability-and-performance/resilience-and-fault-tolerance.md) · [disaster-recovery.md](./references/reliability-and-performance/disaster-recovery.md) · [observability.md](./references/reliability-and-performance/observability.md)
 - **Standards & Authoritative Sources:**
   [owasp-resources.md](./references/standards/owasp-resources.md) · [nist-resources.md](./references/standards/nist-resources.md) · [cwe-resources.md](./references/standards/cwe-resources.md) · [engineering-references.md](./references/standards/engineering-references.md)
+- **Reporting Templates:**
+  [quality-assessment-report.md](./templates/quality-assessment-report.md) · [finding-report.md](./templates/finding-report.md) · [remediation-report.md](./templates/remediation-report.md)
+- **Worked Reasoning Examples:**
+  [good-assessment.md](./examples/good-assessment.md) · [false-positive-handling.md](./examples/false-positive-handling.md) · [context-aware-reasoning.md](./examples/context-aware-reasoning.md)
 
 ---
 
