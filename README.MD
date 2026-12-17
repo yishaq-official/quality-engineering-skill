@@ -71,29 +71,34 @@ Formal evaluations conclude with clear, scope-bound outcomes:
 ## Skill Structure
 
 ```text
-quality-engineering/
-├── SKILL.md           # Core agent identity, guardrails, workflow, and progressive disclosure routing
-├── references/        # 45 modular guides across architecture, engineering, security, DB, testing, reliability, assessment & standards
-├── templates/         # Reusable quality assessment, finding, and remediation verification templates
-└── examples/          # Worked examples of evidence-based reasoning, false-positive handling, and context adaptation
+.
+├── plugin.json                     # Antigravity plugin manifest
+└── skills/
+    └── quality-engineering/
+        ├── SKILL.md                # Core agent identity, guardrails, workflow, and progressive disclosure routing
+        ├── references/             # 45 modular guides across architecture, engineering, security, DB, testing, reliability, assessment & standards
+        ├── templates/              # Reusable quality assessment, finding, and remediation verification templates
+        └── examples/               # Worked examples of evidence-based reasoning, false-positive handling, and context adaptation
 ```
 
-Entrypoint: [quality-engineering/SKILL.md](./quality-engineering/SKILL.md)
+Entrypoint: [skills/quality-engineering/SKILL.md](./skills/quality-engineering/SKILL.md)
 
 ---
 
 ## Getting Started
 
-Copy or symlink the `quality-engineering/` directory into your agent's skills directory:
+### Install with Skills CLI (Recommended)
 
-- **Workspace-scoped (shared via project repo):**
-  ```text
-  .agents/skills/quality-engineering/
-  ```
-- **User-global (available across all local workspaces):**
-  ```text
-  ~/.gemini/config/skills/quality-engineering/
-  ```
+Works across supported AI coding agents (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Gemini CLI`, etc.):
+
+```bash
+npx skills add yishaq-official/quality-engineering-skill
+```
+
+### Install as an Antigravity Plugin or Local Skill
+
+- **As an Antigravity plugin:** Clone this repository into your plugins directory (e.g., `~/.gemini/config/plugins/quality-engineering/` or `.agents/plugins/quality-engineering/`) or register its path in `plugins.json`—the root [plugin.json](./plugin.json) exposes `skills/quality-engineering/` automatically.
+- **As a standalone skill:** Copy or symlink `skills/quality-engineering/` into `.agents/skills/quality-engineering/` (workspace) or `~/.gemini/config/skills/quality-engineering/` (user-global).
 
 Once installed, the agent activates `quality-engineering` automatically when asked to review code, assess architecture or security, design tests, investigate reliability risks, or verify fixes—loading only the reference modules relevant to the codebase.
 

@@ -1,0 +1,12 @@
+{
+  "name": "quality-engineering",
+  "displayName": "Quality Engineering Agent",
+  "version": "1.0.0",
+  "description": "Senior Software Quality Engineer skill providing context-aware engineering assessment, security review, testing guidance, and fix verification.",
+  "repository": "https://github.com/yishaq-official/quality-engineering-skill",
+  "suggestedPrompts": [
+    "Review this codebase for security, architecture, and reliability risks",
+    "Inspect my recent changes for edge cases, regressions, and missing tests",
+    "Verify whether the latest fix resolves the reported issue without regressions"
+  ]
+}
