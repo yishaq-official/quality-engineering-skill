@@ -15,7 +15,7 @@ Many critical security vulnerabilities (IDOR / BOLA, BFLA, cross-tenant leakage)
 
 Always verify negative authorization tests exist for:
 - **Cross-user access (BOLA/IDOR):** User A creates a resource -> User B attempts `GET`, `PATCH`, `DELETE`, export, or sub-action on User A's ID -> assert `403` or `404` and verify resource state is unchanged.
-- **Cross-tenant isolation:** User in Org B attempts to query, filter (`?orgId=orgA`), update, or reference an entity belonging to Org A.
+- **Cross-tenant isolation (including warm caches):** User in Org B attempts to query, filter (`?orgId=orgA`), update, or reference an entity belonging to Org A. When caching exists, also test **warm-cache isolation** (Org A fetches `/api/reports/:id` to populate cache, then Org B requests the same ID and must still receive `403`/`404`).
 - **Privilege boundaries (BFLA):** Unauthenticated caller (`401`) and standard role (`403`) attempting admin/staff endpoints.
 - **Property-level protection (BOPLA / Mass Assignment):** Submitting `{ "role": "admin", "isVerified": true, "balance": 99999 }` in registration/profile-update requests does not elevate privileges or mutate protected fields.
 

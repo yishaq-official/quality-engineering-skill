@@ -139,3 +139,4 @@ function UserSearch() {
 - [software-engineering-principles.md](../engineering-foundations/software-engineering-principles.md) — Component modularity and avoiding unnecessary abstractions.
 - [api-design.md](./api-design.md) — Predictable backend contracts consumed by frontend clients.
 - [application-architecture.md](./application-architecture.md) — Trust boundaries between client and server.
+- [secrets-management.md](../security/secrets-management.md) — Distinguishing intentionally public client keys from private server secrets in frontend bundles.

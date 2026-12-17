@@ -39,7 +39,8 @@ Tokens (opaque bearer tokens or JWTs) require careful lifecycle management:
 - Return uniform error messages and consistent response behavior/timing across "unknown email" and "wrong password" on login and password recovery to reduce account enumeration.
 
 ### 5. Password Recovery, Activation, and MFA
-- Reset/activation tokens must be single-use, high-entropy CSPRNG values, stored **hashed** (e.g., SHA-256 of a high-entropy token—fast hashing is safe for high-entropy random tokens, unlike user passwords) with short expiration (e.g., 15–60 minutes).
+- Reset/activation tokens must be single-use, high-entropy CSPRNG values, stored **hashed** (e.g., SHA-256 of a high-entropy token—fast hashing is safe *only* for high-entropy random tokens, never for user passwords or short 6-digit numeric codes) with short expiration (e.g., 15–60 minutes).
+- If short numeric OTP/reset codes are used instead of long random tokens, enforce **per-account/per-code failed-attempt caps** (e.g., invalidating the code after 5 failed guesses)—IP-only rate limiting does not stop distributed brute-force across a long window.
 - Invalidate active sessions upon password reset/change.
 - Avoid trusting user-controlled `Host` headers when constructing reset links (Host header poisoning).
 
@@ -121,3 +122,6 @@ function verifyAuth(req, res, next) {
 - [encryption-and-data-protection.md](./encryption-and-data-protection.md) — Hashing vs. encryption distinctions and transport security.
 - [secrets-management.md](./secrets-management.md) — Managing signing keys and OAuth secrets safely.
 - [owasp-resources.md](../standards/owasp-resources.md) — ASVS v5.0.0 and Password Storage Cheat Sheet references.
+- [application-security.md](./application-security.md) — CSRF defenses for cookie-authenticated endpoints.
+- [transactions-and-concurrency.md](../database/transactions-and-concurrency.md) — Atomic single-use token/code redemption under concurrent replay.
+- [security-testing.md](../testing/security-testing.md) — Verifying auth, session invalidation, and brute-force guards.

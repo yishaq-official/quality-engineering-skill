@@ -23,6 +23,8 @@ const found = await users.findOne({ resetToken: req.body.token });
 ```
 
 - **Defense:** Validate input schemas strictly so fields expecting strings/primitives reject objects/arrays (e.g., Zod `z.string()`, explicit `String(...)` / type guards), and avoid `$where` JavaScript execution operators completely.
+- **Relational dynamic filter unpacking:** In Python/Django or similar ORMs, never unpack unvalidated client dicts into `.filter(**request.GET.dict())`—`__` relation-traversal lookups (`owner__password_hash__startswith`) can leak sensitive related fields or bypass intended filters.
+- **Multi-tenant MongoDB/Mongoose traps:** Avoid `Model.findById(id)`, `findByIdAndUpdate(id, ...)`, or `findByIdAndDelete(id)` on tenant-owned collections—they filter solely by `_id` and omit `orgId`. Prefer `findOne({ _id: id, orgId })` / `findOneAndUpdate({ _id: id, orgId }, ...)`, ensure `aggregate()` pipelines begin with `$match: { orgId }`, and verify Mongoose query hooks apply uniformly across all query methods.
 
 For broader injection threat context, see [application-security.md](../security/application-security.md).
 
@@ -139,5 +141,6 @@ app.post("/api/invoices/search", requireAuth, async (req, res) => {
 ## Related References
 
 - [database-design.md](./database-design.md) — Schema design, key choice, and index selection.
+- [authorization.md](../security/authorization.md) — Multi-tenant query and cache isolation boundaries.
 - [application-security.md](../security/application-security.md) — Broader injection threat models and trust boundaries.
 - [api-design.md](../architecture/api-design.md) — Pagination contracts and bounded API responses.

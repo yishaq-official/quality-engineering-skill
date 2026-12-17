@@ -8,7 +8,7 @@
 
 - **Verification Date:** `<YYYY-MM-DD>`
 - **Reviewed Target:** `<Commit / PR / Modified Files>`
-- **Final Status:** `<Verified Resolved | Partially Fixed | Open>`
+- **Final Status:** `<Verified Resolved | Fixed - Unverified | Partially Fixed | Open>`
 
 ---
 

@@ -26,7 +26,7 @@ Use exactly these four outcomes for formal assessments:
 | **PASS** | No blocking issues identified within the assessed scope | Zero `Confirmed` or `High confidence` Critical/High issues; core invariants within inspected scope hold |
 | **PASS WITH WARNINGS** | No blocking issues, though relevant improvements or lower-priority weaknesses remain | No Critical/High blockers, but Medium/Low issues, test gaps, or non-blocking risks need attention |
 | **FAIL** | One or more blocking issues require remediation | One or more `Confirmed` or `High confidence` Critical or High issues identified |
-| **INCOMPLETE** | Insufficient evidence prevents a reliable conclusion | Key files inaccessible, required verification tools unavailable, or critical scope could not be inspected |
+| **INCOMPLETE** | Insufficient evidence prevents a reliable conclusion | Key files inaccessible, required verification tools unavailable, critical scope uninspected, or primary goal is verifying deployment-dependent readiness on a source-only repo |
 
 **Mandatory disclaimer rule:** A **`PASS` is never a guarantee of absolute security, correctness, or production readiness.** It reflects only the evidence observed within the explicitly stated scope and assumptions.
 
@@ -37,7 +37,7 @@ Use exactly these four outcomes for formal assessments:
 Every formal assessment must state explicitly:
 1. **Assessed Scope & Areas Investigated:** Exact files, modules, or endpoints inspected and which tools/tests were actually executed (never extrapolate unrun tests as passing).
 2. **Areas Not Investigated:** Excluded directories, third-party services, or skipped checks.
-3. **Deployment-Dependent Verification Gaps:** Clearly list runtime/infrastructure items unverifiable from source code alone—such as:
+3. **Deployment-Dependent Verification Gaps:** Clearly list only the runtime/infrastructure items relevant to the project's actual architecture that remain unverifiable from source code alone—such as:
    - Production HTTPS/TLS certificates, cipher configuration, and HSTS enforcement.
    - Reverse-proxy/WAF rate limiting and security headers set outside the repository.
    - Secret manager IAM policies and whether production credentials were rotated.

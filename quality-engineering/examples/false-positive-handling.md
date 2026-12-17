@@ -74,3 +74,17 @@ Controller runs `await User.update(validatedInput, { where: { id: req.user.id } 
 
 ### Decision
 **False Positive — Protected Upstream.** The controller receives strictly allowlisted keys stripped of `role`, `isAdmin`, or `organizationId`.
+
+---
+
+## Case 5: Built-In Framework CSRF & Auto-Escaping Defaults
+
+### Initial Suspicion
+A full-stack Django 5 + React application has no custom `csrf_token` validation helper or manual `escapeHtml()` calls in its view controllers or React components.
+
+### Investigation
+1. Inspect `settings.py`: `django.middleware.csrf.CsrfViewMiddleware` is active in `MIDDLEWARE`, and state-changing views do not apply `@csrf_exempt`.
+2. Inspect React components: Text values render directly via JSX expressions (`<p>{comment.body}</p>`), with no `dangerouslySetInnerHTML` or unsafe `href={userUrl}` sinks.
+
+### Decision
+**False Positive — Active Framework Protections.** Do not demand custom CSRF validators or redundant manual HTML escaping where framework defaults are active and unbypassed.

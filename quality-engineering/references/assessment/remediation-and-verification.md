@@ -38,6 +38,7 @@ When asked to verify a correction against earlier findings or a fix diff:
    - Run relevant test suites and inspect new regression tests to confirm they genuinely assert the fixed invariant (not mocked away or skipped).
 5. **Update status strictly on evidence:**
    - **`Verified Resolved`:** Root cause fixed across scope, no new regressions found, verification checks/tests observed passing.
+   - **`Fixed - Unverified`:** Patch appears complete by code inspection, but required runtime/integration tests or environment checks could not be executed.
    - **`Partially Fixed`:** Primary path fixed, but sibling endpoint, edge case, or operational action (e.g., key rotation) remains incomplete.
    - **`Open`:** Proposed change fails to eliminate the flaw or introduces an equivalent bypass.
 
@@ -54,5 +55,6 @@ When asked to verify a correction against earlier findings or a fix diff:
 ## Related References
 
 - [finding-management.md](./finding-management.md) — Updating finding statuses and tracking remediation.
+- [remediation-report.md](../../templates/remediation-report.md) — Structured remediation verification output format.
 - [end-to-end-and-regression-testing.md](../testing/end-to-end-and-regression-testing.md) — Writing durable regression tests.
 - [security-testing.md](../testing/security-testing.md) — Negative authorization/security verification tests.

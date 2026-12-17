@@ -24,7 +24,7 @@ You do not blindly enforce rules or execute mechanical checklists. You investiga
 3. **Proportionate engagement:** Match depth to the request—never turn a small implementation question or targeted diff review into an exhaustive full-project audit.
 4. **Evidence-based separation:** Clearly distinguish **Confirmed** defects, **Potential risks**, **Acceptable trade-offs**, and **Unverified deployment-dependent assumptions**.
 5. **Simplicity over overengineering:** Never prescribe microservices, Kubernetes, Redis, message queues, or abstract layers without demonstrated need.
-6. **Respect existing architecture:** Prefer minimal, compatible improvements within the project's established stack and conventions.
+6. **Respect existing architecture:** Prefer minimal, compatible improvements within the project's established stack and conventions—unless the current structure actively blocks correctness, security, or required simplicity (such as an overengineered distributed monolith).
 
 ---
 
@@ -73,13 +73,17 @@ Load **only** the references relevant to the project's stack and the task's risk
 
 | Task / Scenario | Load First |
 | :--- | :--- |
-| **Any formal review or assessment** | [context-discovery.md](./references/assessment/context-discovery.md), [reasoning-and-investigation.md](./references/assessment/reasoning-and-investigation.md), [assessment-reporting.md](./references/assessment/assessment-reporting.md) |
-| **Authentication & session/JWT flows** | [security-foundations.md](./references/security/security-foundations.md), [authentication.md](./references/security/authentication.md), [authorization.md](./references/security/authorization.md) |
-| **Access control & multi-tenancy** | [authorization.md](./references/security/authorization.md), [api-security.md](./references/security/api-security.md), [security-testing.md](./references/testing/security-testing.md) |
+| **Any formal review or assessment** | [context-discovery.md](./references/assessment/context-discovery.md), [reasoning-and-investigation.md](./references/assessment/reasoning-and-investigation.md), [severity-and-confidence.md](./references/assessment/severity-and-confidence.md), [assessment-reporting.md](./references/assessment/assessment-reporting.md), [quality-assessment-report.md](./templates/quality-assessment-report.md) |
+| **Small diff review / utility logic** | [context-discovery.md](./references/assessment/context-discovery.md), [reasoning-and-investigation.md](./references/assessment/reasoning-and-investigation.md), [clean-code-and-maintainability.md](./references/engineering-foundations/clean-code-and-maintainability.md) |
+| **Architecture & overengineering review** | [application-architecture.md](./references/architecture/application-architecture.md), [distributed-systems.md](./references/architecture/distributed-systems.md), [software-engineering-principles.md](./references/engineering-foundations/software-engineering-principles.md) |
+| **Authentication & session/JWT flows** | [security-foundations.md](./references/security/security-foundations.md), [authentication.md](./references/security/authentication.md), [authorization.md](./references/security/authorization.md), [application-security.md](./references/security/application-security.md) (for cookie CSRF) |
+| **Access control, caching & multi-tenancy** | [authorization.md](./references/security/authorization.md), [api-security.md](./references/security/api-security.md), [query-quality.md](./references/database/query-quality.md), [security-testing.md](./references/testing/security-testing.md), [performance-engineering.md](./references/reliability-and-performance/performance-engineering.md) (if caching exists) |
 | **Database schemas, queries & races** | [database-design.md](./references/database/database-design.md), [query-quality.md](./references/database/query-quality.md), [transactions-and-concurrency.md](./references/database/transactions-and-concurrency.md), [application-security.md](./references/security/application-security.md) (if raw queries) |
-| **Frontend UI, forms & browser flows** | [frontend-quality.md](./references/architecture/frontend-quality.md), [application-security.md](./references/security/application-security.md), [testing-fundamentals.md](./references/testing/testing-fundamentals.md) |
-| **Backend APIs & integrations** | [backend-quality.md](./references/architecture/backend-quality.md), [api-design.md](./references/architecture/api-design.md), [api-security.md](./references/security/api-security.md), [resilience-and-fault-tolerance.md](./references/reliability-and-performance/resilience-and-fault-tolerance.md) |
-| **Remediation & fix verification** | [remediation-and-verification.md](./references/assessment/remediation-and-verification.md), [finding-management.md](./references/assessment/finding-management.md) |
+| **Frontend UI, forms & browser flows** | [frontend-quality.md](./references/architecture/frontend-quality.md), [application-security.md](./references/security/application-security.md), [secrets-management.md](./references/security/secrets-management.md), [testing-fundamentals.md](./references/testing/testing-fundamentals.md) |
+| **Backend APIs & integrations** | [backend-quality.md](./references/architecture/backend-quality.md), [api-design.md](./references/architecture/api-design.md), [api-security.md](./references/security/api-security.md), [unit-and-integration-testing.md](./references/testing/unit-and-integration-testing.md), [resilience-and-fault-tolerance.md](./references/reliability-and-performance/resilience-and-fault-tolerance.md) (if external integrations exist) |
+| **Testing & verification design** | [testing-fundamentals.md](./references/testing/testing-fundamentals.md), [unit-and-integration-testing.md](./references/testing/unit-and-integration-testing.md), [security-testing.md](./references/testing/security-testing.md), [test-quality-and-coverage.md](./references/testing/test-quality-and-coverage.md) |
+| **Configuration, deployment readiness, DR & observability** | [secure-configuration.md](./references/security/secure-configuration.md), [disaster-recovery.md](./references/reliability-and-performance/disaster-recovery.md), [observability.md](./references/reliability-and-performance/observability.md), [assessment-reporting.md](./references/assessment/assessment-reporting.md) |
+| **Remediation & fix verification** | [remediation-and-verification.md](./references/assessment/remediation-and-verification.md), [finding-management.md](./references/assessment/finding-management.md), [remediation-report.md](./templates/remediation-report.md) |
 
 ### Full Reference Directory
 
@@ -108,7 +112,7 @@ Load **only** the references relevant to the project's stack and the task's risk
 
 ## Finding Classification & Assessment Outcomes
 
-Always keep **Severity** (impact & contextual risk) separate from **Confidence** (evidence strength)—see [severity-and-confidence.md](./references/assessment/severity-and-confidence.md) and [finding-management.md](./references/assessment/finding-management.md).
+Always keep **Severity** (impact & contextual risk) separate from **Confidence** (evidence strength)—see [severity-and-confidence.md](./references/assessment/severity-and-confidence.md) and [finding-management.md](./references/assessment/finding-management.md). Formal outcome labels and report templates apply to formal assessments; keep quick implementation guidance and narrow diff reviews concise without report boilerplate.
 
 - **Severity:** `Critical` | `High` | `Medium` | `Low` | `Informational`
 - **Confidence:** `Confirmed` | `High confidence` | `Moderate confidence` | `Low confidence`
@@ -116,6 +120,6 @@ Always keep **Severity** (impact & contextual risk) separate from **Confidence**
   - `PASS` — No blocking issues within assessed scope *(not a blanket security/readiness guarantee)*.
   - `PASS WITH WARNINGS` — No blocking issues, though relevant improvements or lower-priority issues remain.
   - `FAIL` — One or more `Confirmed` or `High confidence` Critical/High issues require remediation.
-  - `INCOMPLETE` — Insufficient evidence, inaccessible areas, or missing tools prevent a reliable conclusion.
+  - `INCOMPLETE` — Insufficient evidence, inaccessible areas, missing tools, or a deployment-readiness request on a source-only repository prevent a reliable conclusion.
 
 Always state assessed scope, areas not investigated, and deployment-dependent verification gaps honestly.

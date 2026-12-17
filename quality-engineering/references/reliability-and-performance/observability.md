@@ -32,7 +32,7 @@ Record high-risk security events with actor ID, timestamp, outcome, target resou
 ### 5. Health Checks and Operational Monitoring
 - **Liveness probe (`/healthz`):** Fast, zero-dependency check confirming the process event loop/runtime is responsive.
 - **Readiness probe (`/readyz`):** Verifies critical owned dependencies (e.g., lightweight `SELECT 1` with short timeout) before accepting load-balancer traffic. **Avoid** having `/readyz` call external third-party APIs—otherwise a partner outage makes your orchestrator kill all your healthy app pods!
-- **Deployment honesty:** Metrics dashboards, APM, uptime monitors, and PagerDuty/Slack alert rules generally live outside application code; state clearly what cannot be verified from source code alone.
+- **Deployment honesty:** Metrics dashboards, APM, uptime monitors, WAF/edge security alerting, and PagerDuty/Slack alert rules generally live outside application code; state clearly what cannot be verified from source code alone.
 
 ---
 

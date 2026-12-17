@@ -46,7 +46,7 @@ Frameworks often include solid defaults (`helmet` in Express, Django `SecurityMi
 ## How to Investigate Configuration Security
 
 1. **Inspect environment config loaders, CORS setup, and middleware registration order:** Check what runs globally on startup.
-2. **Check whether headers/CORS are handled in app code or an external gateway/CDN:** If absent in app code, note whether Nginx/Cloudflare/API Gateway config exists in the repo; if not, report honestly as deployment-dependent.
+2. **Check whether headers/CORS are handled in app code or an external gateway/CDN:** If absent in app code, note whether Nginx/Cloudflare/API Gateway config—or direct app-binary TLS configuration (such as Go `http.Server.TLSConfig` / `ListenAndServeTLS`)—exists in the repo; if not, report honestly as deployment-dependent.
 3. **Inspect error handlers and framework settings files** (`settings.py`, `next.config.*`, `server.ts`, `nginx.conf`).
 
 ---

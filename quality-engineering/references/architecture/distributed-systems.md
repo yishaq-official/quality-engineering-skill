@@ -19,6 +19,9 @@ Do **not** recommend microservices, Kubernetes, distributed caches (Redis), mess
 - Introducing Kafka/Redis/Kubernetes for low-traffic apps where a single database + background worker process handles load effortlessly.
 - Breaking ACID transaction guarantees across services only to reimplement fragile two-phase compensation logic by hand.
 
+### Consolidating an Existing Premature Distributed Monolith
+When evaluating an already-overengineered small system (e.g., multiple microservices sharing one relational DB with custom Saga/Kafka sync tables), recommend **incremental consolidation** rather than piling on more distributed machinery: collapse tightly coupled services into modular boundaries inside a single deployable monolith and replace custom compensation tables with local database ACID transactions.
+
 ### When Distribution Is Justified
 - Distinct workloads have wildly different scaling, hardware, or security/compliance isolation profiles (e.g., untrusted sandboxed code execution or GPU inference separated from core API).
 - Multiple autonomous teams genuinely collide on deployment pipelines or release cadences at scale.

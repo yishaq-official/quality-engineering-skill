@@ -39,7 +39,7 @@ State-changing financial or resource-provisioning endpoints (`POST /payments`, `
 
 ## How to Investigate API Security
 
-1. **Inspect request binding and response serialization:** Look for `Model.create(req.body)`, `Object.assign(user, req.body)`, `**data`, or returning ORM objects directly (`res.json(user)`).
+1. **Inspect request binding and response serialization:** Look for `Model.create(req.body)`, `Object.assign(user, req.body)`, Python `setattr()` loops over raw request dicts, `**data`, or returning ORM objects directly (`res.json(user)`).
 2. **Check public/webhook routes:** Verify signature verification uses raw payloads, constant-time compare, and timestamp/event-ID replay guards—and check that webhook secrets aren't optional (`if (secret) verify(...)` silently skips verification when env var is missing!).
 3. **Check resource bounds:** Inspect auth endpoints, search/export routes, and third-party API callers for missing rate limits, unbounded limits, or missing timeouts.
 4. **Check authorization consistency across versions/transports:** Verify deprecated `/v1/` routes, GraphQL mutations, and WebSocket handlers enforce the same authorization rules as current `/v2/` REST endpoints (`API9:2023`).
@@ -119,7 +119,7 @@ app.post("/webhooks/provider", express.raw({ type: "application/json" }), async 
 
 ## Common False Positives
 
-- **Flagging `req.body` spread when preceded by a strict schema parser (e.g., Zod `.parse()` without `.passthrough()`):** Zod, Pydantic, and Joi strip unknown keys by default when configured strictly—inspect the schema definition before reporting mass assignment.
+- **Flagging `req.body` spread when preceded by a strict schema parser (e.g., Zod `.parse()` without `.passthrough()`):** Zod strips unknown keys by default; in Python/Pydantic, `BaseModel` defaults to `extra='ignore'` (safe only when reading validated model fields—never raw `request.json()`), while `extra='forbid'` rejects unknown keys with `422`. Inspect the schema definition before reporting mass assignment.
 - **Demanding webhook signature checks on an app with no inbound webhooks:** Only evaluate webhook security when external webhook endpoints exist.
 - **Assuming rate limiting must live inside Node/Python code:** Rate limiting is frequently enforced at API gateways, Cloudflare, Nginx, or AWS WAF; check infrastructure config or record as deployment-dependent.
 

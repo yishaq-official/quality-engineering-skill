@@ -38,6 +38,7 @@ Evaluate access across three distinct questions:
    - When loading a record by ID (`params.id`, `body.orderId`, `query.fileId`), is ownership or `tenantId` enforced *inside the database query* (`WHERE id = ? AND tenant_id = ?`) or immediately after fetch before acting?
 3. **Check secondary/nested endpoints:** Developers often lock down `GET /orders/:id` and forget `POST /orders/:id/cancel`, `GET /orders/:id/invoice.pdf`, or `PATCH /comments/:id`.
 4. **Check batch, search, and export endpoints:** Bulk endpoints (`POST /users/export`, `GET /search?orgId=...`) frequently bypass per-object checks applied to single-record endpoints.
+5. **Inspect shared caches, object storage keys, and background jobs:** Verify cache lookups executed *before* DB queries use tenant-prefixed keys (`org:${orgId}:report:${id}` rather than `report:${id}`—otherwise a warm cache bypasses even a properly scoped DB query!), verify file/bucket keys isolate tenants, and ensure async jobs carry verified tenant context.
 
 ---
 
@@ -97,3 +98,5 @@ def download_invoice(request, invoice_id: int):
 - [authentication.md](./authentication.md) — Establishing verified identity before evaluating permissions.
 - [api-security.md](./api-security.md) — Mass assignment, excessive data exposure, and API-level access boundaries.
 - [security-foundations.md](./security-foundations.md) — Default-deny and trust boundary principles.
+- [query-quality.md](../database/query-quality.md) — Tenant-safe query scoping across SQL and MongoDB/Mongoose helpers.
+- [performance-engineering.md](../reliability-and-performance/performance-engineering.md) — Tenant-isolated cache key design and shared-cache hazards.

@@ -26,7 +26,8 @@ Non-relational databases trade general-purpose joins for **horizontal partitioni
   - Choose partition keys with **high cardinality** and even write distribution (`tenant_id + entity_id` or sharded keys) to avoid hot-partition throttling.
   - Model 1-to-many hierarchies intentionally with composite sort keys and sparse Global Secondary Indexes (GSIs); remember GSIs are typically **eventually consistent** in DynamoDB.
 - **In-Memory Key-Value Stores (Redis / Valkey):**
-  - Use clear key namespaces (`rate:user:123`, `session:<id>`), explicit **TTLs** on cache/ephemeral keys so memory does not fill unboundedly, and match eviction policy (`allkeys-lru` for caches vs. `noeviction` when data loss is unacceptable).
+  - Use clear key namespaces (`rate:user:123`, `session:<id>`), and in multi-tenant systems **always bind tenant scope into shared cache keys** (`org:<orgId>:report:<id>`)—otherwise a pre-query cache hit (`report:<id>`) leaks data across tenants even when the underlying DB query is tenant-scoped.
+  - Set explicit **TTLs** on cache/ephemeral keys so memory does not fill unboundedly, and match eviction policy (`allkeys-lru` for caches vs. `noeviction` when data loss is unacceptable).
 
 ---
 
