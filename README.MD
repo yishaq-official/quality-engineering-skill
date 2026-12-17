@@ -4,8 +4,6 @@
 
 Rather than running static, mechanical checklists, it equips agents to understand project context, trace real execution paths and trust boundaries, weigh architectural trade-offs, identify genuine risks with supporting evidence, guide minimal-regression remediation, and verify fixes throughout the software development lifecycle.
 
-> **Status:** Under active design and development.
-
 ---
 
 ## Why This Skill Exists
@@ -35,18 +33,18 @@ Most automated code checks and generic review prompts fall into one of two traps
 
 ## Engineering Domains
 
-The skill spans fourteen specialized technical domains loaded selectively based on project relevance:
+The skill spans modular reference domains loaded selectively based on project relevance:
 
 | Domain Group | Areas Covered |
 | :--- | :--- |
 | **Engineering Foundations** | Clean Code, pragmatic SOLID principles, modularity, cohesion and coupling, KISS/YAGNI, technical debt |
 | **Application Architecture** | Monolithic vs. distributed trade-offs, API design, frontend and backend quality, proportional complexity |
 | **Identity & Access Control** | Authentication lifecycles, password hashing, session and token security, MFA, RBAC/ABAC, resource ownership, multi-tenant isolation |
-| **Application & API Security** | OWASP Top 10 / ASVS / API Security Top 10, injection, XSS, CSRF, SSRF, path traversal, rate limiting, webhooks, idempotency |
-| **Data & Secrets Protection** | Encryption in transit and at rest, key management, PII minimization, secret management, credential rotation |
-| **Database & Data Integrity** | Schema design, constraints, indexing, query efficiency, parameterized queries, transactions, isolation levels, concurrency |
+| **Application & API Security** | OWASP Top 10:2025 / ASVS v5.0 / API Security Top 10, injection, XSS, CSRF, SSRF, path traversal, rate limiting, webhooks, idempotency |
+| **Data & Secrets Protection** | Encryption in transit and at rest, key management, PII minimization, secret management, credential rotation, configuration hardening |
+| **Database & Data Integrity** | Relational (SQL) and non-relational (MongoDB, DynamoDB, Redis) modeling, constraints, indexing, query safety/efficiency, transactions, concurrency |
 | **Testing & Verification** | Unit, integration, E2E, regression, boundary, and security testing focused on meaningful behavioral evidence |
-| **Reliability & Performance** | Complexity analysis, resource management, async/concurrency, fault tolerance, observability, disaster recovery |
+| **Reliability & Performance** | Complexity analysis, resource management, async/concurrency, background jobs, fault tolerance, observability, disaster recovery |
 | **Supply Chain Security** | Dependency auditing, lockfiles, transitive risk, SBOM awareness, compatibility-safe upgrades |
 
 ---
@@ -70,22 +68,41 @@ Formal evaluations conclude with clear, scope-bound outcomes:
 
 ---
 
-## Planned Skill Layout
+## Skill Structure
 
 ```text
 quality-engineering/
 ├── SKILL.md           # Core agent identity, guardrails, workflow, and progressive disclosure routing
-├── references/        # Modular domain knowledge, assessment methodology, and standards mappings
-├── templates/         # Reusable assessment, finding, and remediation report formats
-└── examples/          # Worked examples of evidence-based reasoning and false-positive avoidance
+├── references/        # 45 modular guides across architecture, engineering, security, DB, testing, reliability, assessment & standards
+├── templates/         # Reusable quality assessment, finding, and remediation verification templates
+└── examples/          # Worked examples of evidence-based reasoning, false-positive handling, and context adaptation
 ```
+
+Entrypoint: [quality-engineering/SKILL.md](./quality-engineering/SKILL.md)
+
+---
+
+## Getting Started
+
+Copy or symlink the `quality-engineering/` directory into your agent's skills directory:
+
+- **Workspace-scoped (shared via project repo):**
+  ```text
+  .agents/skills/quality-engineering/
+  ```
+- **User-global (available across all local workspaces):**
+  ```text
+  ~/.gemini/config/skills/quality-engineering/
+  ```
+
+Once installed, the agent activates `quality-engineering` automatically when asked to review code, assess architecture or security, design tests, investigate reliability risks, or verify fixes—loading only the reference modules relevant to the codebase.
 
 ---
 
 ## Authoritative Foundations
 
 Technical guidance in this skill is grounded in established, verifiable standards and official documentation, including:
-- **OWASP** — Application Security Verification Standard (ASVS), OWASP Top 10, API Security Top 10, Cheat Sheet Series
-- **NIST** — Cybersecurity Framework (CSF), Secure Software Development Framework (SSDF)
-- **Vulnerability & Risk Standards** — Common Weakness Enumeration (CWE), Common Vulnerability Scoring System (CVSS)
-- **Specifications & Official Docs** — Relevant RFCs and official language, framework, database, and testing documentation
+- **OWASP** — Application Security Verification Standard (ASVS v5.0.0), OWASP Top 10:2025, API Security Top 10 (2023), Cheat Sheet Series
+- **NIST** — Cybersecurity Framework (CSF 2.0), Secure Software Development Framework (SP 800-218)
+- **Vulnerability & Risk Standards** — Common Weakness Enumeration (CWE), Common Vulnerability Scoring System (CVSS v4.0)
+- **Specifications & Official Docs** — Relevant RFCs (including RFC 9110, RFC 9457, RFC 9700) and official language, framework, database, and testing documentation
