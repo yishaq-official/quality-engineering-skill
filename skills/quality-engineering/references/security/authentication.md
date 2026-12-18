@@ -31,7 +31,7 @@ Tokens (opaque bearer tokens or JWTs) require careful lifecycle management:
 - **Common JWT flaws:**
   - Accepting `alg: "none"` or trusting the header's `alg` blindly (algorithm confusion, e.g., verifying an RS256 public key as an HS256 HMAC secret). Always pin allowed algorithms server-side.
   - Missing validation of `exp`, `nbf`, `iss`, and `aud` claims.
-  - Weak HMAC signing secrets or hardcoded fallback keys (`process.env.JWT_SECRET || "dev-secret"`).
+  - Weak HMAC signing secrets, human passphrases, or hardcoded fallback keys (`process.env.JWT_SECRET || "dev-secret"`). Symmetric HMAC (`HS256`) keys must be generated from a CSPRNG (at least 256 bits of cryptographic entropy—character length alone is not an entropy guarantee). Across separate services or IdP integrations, prefer asymmetric signing (`RS256` / `ES256` / `EdDSA`) verified via pinned public keys or JWKS so verifiers cannot forge tokens.
   - Long-lived access tokens with no refresh-token rotation or revocation strategy on logout/compromise.
 
 ### 4. Brute-Force, Credential Stuffing, and Account Enumeration
@@ -78,9 +78,12 @@ function verifyAuth(req, res, next) {
 ### Improved Implementation (Node.js)
 
 ```javascript
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error("JWT_SECRET must be configured with at least 32 characters");
+// Provision JWT_SECRET_B64 from a CSPRNG (e.g., 32+ random bytes); byte checks guard configuration, not entropy.
+// For multi-service or IdP-issued tokens, prefer asymmetric verification (RS256/ES256/EdDSA) with a pinned public key/JWKS.
+const rawSecret = process.env.JWT_SECRET_B64;
+const JWT_KEY = rawSecret ? Buffer.from(rawSecret, "base64") : null;
+if (!JWT_KEY || JWT_KEY.length < 32) {
+  throw new Error("JWT_SECRET_B64 must decode to at least 32 random bytes (256 bits)");
 }
 
 function verifyAuth(req, res, next) {
@@ -90,7 +93,7 @@ function verifyAuth(req, res, next) {
   }
 
   try {
-    req.user = jwt.verify(header.slice(7), JWT_SECRET, {
+    req.user = jwt.verify(header.slice(7), JWT_KEY, {
       algorithms: ["HS256"],
       issuer: process.env.JWT_ISSUER,
       audience: process.env.JWT_AUDIENCE,
@@ -102,9 +105,9 @@ function verifyAuth(req, res, next) {
 }
 ```
 
-**Why it is appropriate:** Fails fast at startup if the secret is weak/missing, pins `algorithms: ["HS256"]`, validates `issuer` and `audience`, and maps verification failures cleanly to `401`.
+**Why it is appropriate:** Fails fast at startup if the key is missing or below 256 decoded bytes (while documenting that actual key quality requires CSPRNG generation, or asymmetric JWKS/public-key verification when appropriate), pins `algorithms: ["HS256"]`, validates `issuer` and `audience`, and maps verification failures cleanly to `401`.
 
-**How to verify:** Test startup failure when `JWT_SECRET` is unset, rejection of `alg: "none"` or RS256 tokens, expired tokens, wrong audience, and valid tokens.
+**How to verify:** Test startup failure when `JWT_SECRET_B64` is unset or under 32 decoded bytes, rejection of `alg: "none"` or RS256 tokens, expired tokens, wrong `iss`/`aud`, and valid tokens.
 
 ---
 
