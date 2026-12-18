@@ -33,10 +33,13 @@ Never confuse these mechanisms during review or remediation:
 - **Deployment-dependent checks:** Reverse-proxy/ingress TLS termination, cipher suites, HSTS preload, and automated certificate renewal/expiration monitoring cannot be confirmed from application source code alone.
 
 ### 2. Encryption at Rest and Key Management
-- **Database/storage encryption:** Cloud disk/TDE protects against physical media theft; **application-level / envelope encryption** (with authenticated encryption like AES-GCM or KMS-managed data keys) protects specific high-sensitivity fields (tax IDs, OAuth refresh tokens, payment/medical secrets) even from database read replicas or DB dumps.
-- **Cryptographic pitfalls:**
-  - Broken modes/ciphers: ECB mode (leaks patterns), unauthenticated CBC without HMAC, RC4, DES/3DES, static IVs/nonces reused with GCM/CTR (catastrophic for AES-GCM!).
-  - Key rotation: Keying material must support rotation (e.g., key-ID prefixes/versioning) without bricking existing encrypted records.
+- **Proportionality and threat model:** Choose encryption scope based on what threat you are defending against rather than encrypting every database column reflexively:
+  - *Disk / TDE encryption* protects against physical media or snapshot-volume theft when access is restricted, but transparent DB users and read replicas still see plaintext.
+  - *Application-level / envelope encryption* (AEAD such as AES-GCM or KMS-managed data keys) protects specific high-sensitivity secrets/fields (OAuth refresh tokens, webhook secrets, tax/government IDs) even in DB dumps or read replicas—**but does not protect against a compromised application server or leaked KMS permissions**, and breaks normal SQL indexing, sorting, and range queries (requiring keyed HMAC blind indexes if exact-match lookup is needed).
+- **Cryptographic & nonce-lifecycle pitfalls:**
+  - Broken modes/ciphers: ECB mode (leaks patterns), unauthenticated CBC without HMAC, RC4, DES/3DES, and static/reused IVs or nonces with GCM/CTR (reusing a nonce under the same key breaks AES-GCM confidentiality and authentication completely).
+  - **Random nonce limits (NIST SP 800-38D):** With random 96-bit nonces, AES-GCM is limited to **$2^{32}$ encryptions per key** before collision risk becomes unacceptable. High-volume workloads must rotate keys / generate per-record data keys via KMS envelope encryption (or use a 192-bit-nonce AEAD such as XChaCha20-Poly1305) rather than relying on one long-lived static key.
+  - **Key rotation & backup coupling:** Prefix ciphertexts with a `key_id`/version so keys can rotate without breaking old records, and ensure backup/disaster-recovery plans preserve access to historical KMS/decryption keys needed to restore older backups. Prefer vetted KMS/envelope SDKs over building custom key-wrapping flows.
 
 ### 3. Data Minimization, PII, and Lifecycle Hygiene
 - **Collect and retain only what is needed:** Every unnecessary PII field stored increases breach liability.
@@ -89,7 +92,7 @@ def encrypt_token(key: bytes, plaintext: bytes, associated_data: bytes) -> bytes
     return nonce + ciphertext  # prefix version/key_id in production for rotation
 ```
 
-*(Where `key` is loaded from a secret manager/KMS or environment-injected runtime secret—never committed to source—and `associated_data` binds context such as `user_id` or `record_id` to prevent ciphertext transplantation.)*
+*(In production, prefer managed KMS envelope encryption or a vetted key-rotation wrapper that prefixes a `key_id`/version and rotates keys well before the $2^{32}$ random-nonce limit per key; never commit keys to source, and bind `associated_data` such as `user_id` or `record_id` to prevent ciphertext transplantation.)*
 
 **Why it is appropriate:** Uses authenticated encryption (confidentiality + tamper detection), generates a fresh 96-bit CSPRNG nonce per encryption, binds contextual AAD, and accepts the key from managed configuration.
 
