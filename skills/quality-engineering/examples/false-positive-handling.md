@@ -36,11 +36,11 @@ Reviewing a React SPA + Go API (`cmd/api/main.go`), no CSRF middleware or `X-CSR
 
 ### Investigation
 1. Trace authentication in `internal/middleware/auth.go` and `web/src/lib/api.ts`.
-2. Observe that the Go API **never** sets or reads authentication cookies—it reads strictly `Authorization: Bearer <token>` from HTTP headers, and CORS is configured to exact origin `https://app.example.com`.
+2. Observe that the Go API **never** sets, reads, or falls back to authentication cookies anywhere in `auth.go`—it accepts strictly `Authorization: Bearer <token>` from HTTP headers, and CORS is configured to exact origin `https://app.example.com`.
 3. Cross-origin websites cannot trigger browsers to attach a custom `Authorization` header silently via `<form>` or `<img>` without CORS preflight approval.
 
 ### Decision
-**False Positive — Do Not Flag Missing CSRF Tokens.** *(If an audit later checks token storage in the React client, evaluate XSS protection and token lifetime/storage trade-offs under `frontend-quality.md` and `authentication.md`—never misdiagnose stateless header auth as a CSRF bug.)*
+**False Positive — Do Not Flag Missing CSRF Tokens.** *(Separate concern: inspect `web/src/lib/api.ts` for where the Bearer token is stored—if in `localStorage`/`sessionStorage`, evaluate XSS exposure and token lifetime under `frontend-quality.md` and `authentication.md` rather than misdiagnosing it as CSRF.)*
 
 ---
 

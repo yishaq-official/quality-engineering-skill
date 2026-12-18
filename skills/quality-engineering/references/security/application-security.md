@@ -25,8 +25,8 @@ Application security addresses vulnerabilities arising from **how untrusted inpu
 **Mechanism:** A third-party site tricks a victim's browser into sending an authenticated state-changing request because browsers attach ambient credentials (cookies, HTTP Basic auth) automatically.
 
 - **Architecture dependency:**
-  - Applications authenticating via **cookies** on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) need CSRF protections (synchronizer/double-submit CSRF tokens + `SameSite=Lax/Strict`, or `Fetch Metadata` checks).
-  - Stateless APIs authenticating strictly via explicit `Authorization: Bearer ...` headers (never reading fallback cookies) are generally **not** vulnerable to classic CSRF because cross-origin pages cannot attach custom `Authorization` headers without CORS preflight approval.
+  - Applications authenticating via **cookies** on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) require explicit server-side CSRF verification—such as synchronizer/double-submit CSRF tokens or `Sec-Fetch-Site` (Fetch Metadata) validation—with `SameSite=Lax`/`Strict` as defense-in-depth (not as the sole protection, since `SameSite` shares trust across sibling subdomains and requires `GET` routes to remain strictly side-effect-free).
+  - Stateless APIs authenticating strictly via explicit `Authorization: Bearer ...` headers are generally **not** vulnerable to classic CSRF because cross-origin pages cannot attach custom `Authorization` headers without CORS preflight approval—**provided** the server does not also accept cookie fallback auth. Always separately check where the client stores those bearer tokens (e.g., XSS risk in `localStorage` vs. `HttpOnly` cookie trade-offs).
 
 ### 4. Server-Side Request Forgery (SSRF — CWE-918, `A01:2025`)
 **Mechanism:** Server code fetches a URL supplied or influenced by a user (webhooks, URL previews, PDF generators, import-by-URL), enabling access to cloud metadata (`169.254.169.254`), localhost admin ports, or internal services.

@@ -23,7 +23,7 @@ For cookie-based sessions:
 - **Cookie attributes:**
   - `HttpOnly`: Prevents client-side JavaScript (`document.cookie`) from reading session cookies (mitigates XSS token theft).
   - `Secure`: Restricts transmission to HTTPS (note local HTTP dev exceptions handled via environment config).
-  - `SameSite`: `Lax` or `Strict` mitigates CSRF on most cross-site requests (never treat `SameSite` alone as a replacement for CSRF tokens on state-changing cookie endpoints in security-sensitive flows).
+  - `SameSite`: `Lax` or `Strict` acts as **defense-in-depth** against cross-site cookie attachment, but is not complete CSRF protection on its own (it does not isolate sibling subdomains on the same registrable site, and `Lax` still sends cookies on top-level `GET` navigations—so `GET` endpoints must never perform state changes). Pair cookie sessions with explicit server-side CSRF defenses on state-changing routes (see [application-security.md](./application-security.md)).
 
 ### 3. Token-Based Authentication and JWT Pitfalls
 Tokens (opaque bearer tokens or JWTs) require careful lifecycle management:
