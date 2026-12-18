@@ -1,5 +1,7 @@
 # OWASP Resources
 
+> **Last Verified:** 2026-12 — Re-verify version-sensitive claims against the linked official sources before major skill updates or releases.
+
 ## Purpose and How to Use OWASP Standards
 
 OWASP provides foundational, peer-reviewed application security references. Use them to **ground technical reasoning and verify specific mitigations**—never as a mechanical checklist where every item is demanded regardless of project context.

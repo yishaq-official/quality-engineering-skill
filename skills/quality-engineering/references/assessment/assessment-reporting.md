@@ -30,6 +30,11 @@ Use exactly these four outcomes for formal assessments:
 
 **Mandatory disclaimer rule:** A **`PASS` is never a guarantee of absolute security, correctness, or production readiness.** It reflects only the evidence observed within the explicitly stated scope and assumptions.
 
+### Distinguishing `PASS WITH WARNINGS` vs. `INCOMPLETE`
+
+- **Use `PASS WITH WARNINGS`** when the requested source/code assessment scope *was* thoroughly inspectable, no Critical/High blockers exist, and only lower-severity issues or out-of-scope deployment items remain (e.g., *a source-code review of a Go API finds clean auth and parameterized SQL, one Medium missing pagination cap, and no Terraform files in the repo* -> `PASS WITH WARNINGS` plus a *Deployment-Dependent Verification Gaps* section).
+- **Use `INCOMPLETE`** when essential evidence required to answer the user's primary question is missing or inaccessible (e.g., *a stakeholder asks to verify production TLS, WAF rules, and backup recovery on a source-only repo*, *auth/payment modules are excluded or missing*, or *tests cannot run where runtime verification is critical to the verdict*).
+
 ---
 
 ## 3. Mandatory Transparency and Honest Limitations

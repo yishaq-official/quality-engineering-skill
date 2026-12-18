@@ -35,3 +35,7 @@ Provide a minimal, compatible correction tailored to the project's existing stac
 **Verification**
 
 Describe concrete steps or automated tests (unit, integration, negative security, or runtime checks) that confirm the correction resolves the root cause without regressions.
+
+**Verification Not Performed / Scope Caveats** *(optional — include when Confidence < `Confirmed` or checks could not run)*
+
+List specific runtime checks, middleware/gateway configs, or tests that could not be inspected or executed here.

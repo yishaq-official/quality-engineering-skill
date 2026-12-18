@@ -1,5 +1,7 @@
 # CWE and CVSS Resources
 
+> **Last Verified:** 2026-12 — Re-verify version-sensitive claims against the linked official sources before major skill updates or releases.
+
 ## Purpose and Scope
 
 **CWE (Common Weakness Enumeration)** classifies *root-cause software and architectural weaknesses*, while **CVSS (Common Vulnerability Scoring System)** provides a structured way to evaluate *vulnerability severity*. Used carefully, they bring precision to finding classification; used mechanically, they distort real-world project risk.

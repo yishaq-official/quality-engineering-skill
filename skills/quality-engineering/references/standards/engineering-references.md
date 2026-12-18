@@ -1,5 +1,7 @@
 # Authoritative Engineering References
 
+> **Last Verified:** 2026-12 — Re-verify version-sensitive claims against official specifications before major skill updates or releases.
+
 ## Purpose and Scope
 
 High-judgment quality engineering relies on **primary, authoritative technical documentation** rather than outdated blog posts, folk wisdom, or unverifiable folklore. This guide records the hierarchy of engineering references to consult when verifying language, protocol, database, and design guidance.

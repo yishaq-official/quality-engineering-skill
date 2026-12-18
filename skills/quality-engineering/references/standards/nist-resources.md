@@ -1,5 +1,7 @@
 # NIST Resources
 
+> **Last Verified:** 2026-12 — Re-verify version-sensitive claims against the linked official sources before major skill updates or releases.
+
 ## Purpose and Scope
 
 NIST frameworks provide **lifecycle-level security governance, secure software development practices, and supply-chain risk guidance**. While OWASP focuses closely on application-level vulnerabilities and code/API verification, NIST frames how engineering practices fit into broader organizational and SDLC risk management.
