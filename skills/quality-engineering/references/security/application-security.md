@@ -34,7 +34,7 @@ Application security addresses vulnerabilities arising from **how untrusted inpu
 - **Defense:** Prefer strict domain/IP allowlists; if arbitrary public URLs must be fetched, resolve DNS carefully, block loopback/private/link-local/reserved IP ranges *after* resolution (protecting against DNS rebinding and HTTP redirects), and disable unnecessary URL schemes (`file://`, `gopher://`).
 
 ### 5. Path Traversal and File Uploads (CWE-22, CWE-434)
-- **Path traversal:** Joining user filenames (`path.join(base, userFile)`) allows `../../etc/passwd`. Resolve canonical path (`path.resolve`) and verify it starts with the canonical base directory + path separator, or better yet, map opaque IDs to server-generated filenames.
+- **Path traversal:** Joining user filenames (`path.join(base, userFile)`) allows `../../etc/passwd`. **Prefer mapping opaque server-generated IDs** to stored objects/keys so user input never reaches filesystem path APIs. If local path lookup is unavoidable, canonicalize paths and use structured path-containment APIs (`Path.is_relative_to(base)` in Python 3.9+, `os.path.commonpath`, or `path.relative(base, target)` verifying no `..` or root escape)—never raw string-prefix checks (`startsWith(base)` can accept sibling paths like `/uploads-evil`). Also account for symlinks and check-then-open TOCTOU races where local untrusted writers exist.
 - **File uploads:** Never trust `Content-Type` or original filename alone. Enforce size limits, verify file magic bytes/structure if needed, generate random server filenames, store outside web-executable roots (or on object storage served with safe `Content-Disposition` / isolated domain).
 
 ### 6. Insecure Deserialization, Open Redirects, and Clickjacking
@@ -86,18 +86,22 @@ def download_file():
     if not filename:
         abort(400)
 
-    target = (UPLOAD_ROOT / filename).resolve()
-    if target.parent != UPLOAD_ROOT or not target.is_file():
+    candidate = UPLOAD_ROOT / filename
+    if candidate.is_symlink():
+        abort(404)
+
+    target = candidate.resolve()
+    if not target.is_relative_to(UPLOAD_ROOT) or not target.is_file():
         abort(404)
 
     return send_file(target, as_attachment=True)
 ```
 
-*(Even stronger: look up an authorized file record by ID in the database and never accept filenames from query parameters.)*
+*(Preferred design: map an opaque database/UUID `file_id` to a server-generated object key or path rather than accepting user-supplied filenames—eliminating traversal and local symlink TOCTOU races entirely.)*
 
-**Why it is appropriate:** Strips path components via `secure_filename`, resolves symlinks/canonical path, verifies containment strictly inside `UPLOAD_ROOT`, enforces auth, and serves as an attachment.
+**Why it is appropriate:** Strips path separators via `secure_filename`, rejects symlinks before resolution, checks structured containment via `Path.is_relative_to(UPLOAD_ROOT)` (Python 3.9+; avoids brittle string-prefix bugs and scales to subdirectories), enforces auth, and serves as an attachment. *(Where untrusted local processes can modify `UPLOAD_ROOT` concurrently, open with `O_NOFOLLOW`/directory file descriptors or use object storage to prevent TOCTOU races.)*
 
-**How to verify:** Test `../etc/passwd`, `....//etc/passwd`, `/etc/passwd`, symlink outside `UPLOAD_ROOT`, missing file (`404`), and valid file download (`200`).
+**How to verify:** Test `../etc/passwd`, `....//etc/passwd`, `/etc/passwd`, sibling path names (e.g., `/var/app/uploads-evil`), symlinks pointing outside `UPLOAD_ROOT`, missing file (`404`), and valid file download (`200`).
 
 ---
 
