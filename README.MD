@@ -72,16 +72,21 @@ Formal evaluations conclude with clear, scope-bound outcomes:
 
 ```text
 .
-├── plugin.json                     # Antigravity plugin manifest
+├── plugin.json                     # Antigravity plugin manifest (optional bundle metadata)
+├── scripts/
+│   └── validate.py                 # Structural, frontmatter, link, and count validation check
 └── skills/
-    └── quality-engineering/
+    └── quality-engineering/        # Portable Agent Skill (compatible with SKILL.md-based agents)
         ├── SKILL.md                # Core agent identity, guardrails, workflow, and progressive disclosure routing
         ├── references/             # 45 modular guides across architecture, engineering, security, DB, testing, reliability, assessment & standards
         ├── templates/              # Reusable quality assessment, finding, and remediation verification templates
         └── examples/               # Worked examples of evidence-based reasoning, false-positive handling, and context adaptation
 ```
 
-Entrypoint: [skills/quality-engineering/SKILL.md](./skills/quality-engineering/SKILL.md)
+- **Portable skill:** `skills/quality-engineering/` works standalone with any `SKILL.md`-compatible agent.
+- **Antigravity plugin metadata:** [plugin.json](./plugin.json) packages `skills/quality-engineering/` as an Antigravity plugin.
+- **Entrypoint:** [skills/quality-engineering/SKILL.md](./skills/quality-engineering/SKILL.md)
+- **Repository check:** Run `python3 scripts/validate.py` to verify frontmatter, links, `plugin.json`, and documentation counts.
 
 ---
 
